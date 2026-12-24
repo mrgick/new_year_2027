@@ -13,6 +13,7 @@ let flaskRow,assisted,flight,celebration,checkpoint,dice,notice=0,petCount=0,pet
 let wasGift=false,earlyCollection=false,nextCollectionMilestone=3000;
 let bonusBag=[],riskyStreak=0;
 const collectionGoal=m=>Math.max(3000,(Math.floor(m/1000)+1)*1000);
+const nextRunGoal=m=>m<goal&&(!wasGift||earlyCollection)?goal:m<secret?secret:collectionGoal(m);
 const followingCollectionMilestone=m=>m===goal?secret:m===secret?3000:m+1000;
 const box=$('box'), overlay=$('overlay');
 const chat=CONFIG.chat?'<a class="chat">Чат Пикника ↗</a>':'';
@@ -35,7 +36,7 @@ function refresh(){
    ? data.collection.length===wishes.length
      ? 'Все пожелания собраны!<br>Попробуй побить свой рекорд.'
      : 'Золотая шапка твоя!<br>Собирай пожелания от <b>1000 м</b>.'
-   : 'Подарок у тебя! А что ждёт<br>Пикселя на высоте <b>2027 м</b>?';
+   : 'Пожелание у тебя!<br>А что ждёт Пикселя на <b>2027 м</b>?';
 }
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',String(data.sound));
@@ -87,8 +88,8 @@ function album(){
  const count=data.collection.length,total=wishes.length;
  const description=count===total?'Все пожелания собраны!':
    count===0?'Первое личное пожелание ждёт на высоте 1000 м.':
-   data.awards.includes('legend')?'В новых попытках: на 1000, 2027, 3000 м и каждой следующей тысяче — новое пожелание.':
-   'Новые пожелания на 3000 м и каждой следующей тысяче. Золотая шапка откроет награды ещё и на 1000 и 2027 м в новых попытках.';
+   data.awards.includes('legend')?'В каждой новой попытке пожелания ждут на 1000, 2027, 3000 м и далее через каждую тысячу.':
+   'Новые пожелания — на 3000 м и каждой следующей тысяче. Золотая шапка откроет дополнительные награды в новых попытках.';
  const body='<div class="album-count"><strong>Открыто '+count+' из '+total+'</strong>'+
    '<div class="album-track" role="progressbar" aria-label="Коллекция пожеланий" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+count+'"><i style="width:'+(count/total*100)+'%"></i></div></div>'+
    '<p class="album-note">'+description+'</p>'+
@@ -173,9 +174,9 @@ function pause(){
 function over(){
  save();tone(-7,.5,.09,'triangle',0,-24);
  const complete=data.collection.length===wishes.length;
- const next=meters<goal?goal:meters<secret?secret:collectionGoal(meters);
+ const next=nextRunGoal(meters);
  const message=(meters>=secret||earlyCollection)&&complete?'Все пожелания собраны!':
-  'До '+(earlyCollection||meters>=secret?'следующего пожелания':meters<goal?'подарка':'секретной цели')+' ещё '+(next-meters)+' м';
+  'До '+(earlyCollection||meters>=secret?'следующего пожелания':next===goal?'пожелания':'секретной цели')+' ещё '+(next-meters)+' м';
  popup('over',pick(quotes),'Высота '+meters+' м',
  '<p>Рекорд <b>'+data.best+' м</b></p><p>'+message+'</p>',
  [['Ещё раз',start,'primary'],['В меню',home,'flat']]);
@@ -297,7 +298,7 @@ function hud(){
  setHudText('height',meters+' м');
  setHudText('energy',(energy===5?'♥':'★'.repeat(energy)+'☆'.repeat(5-energy))+(lives?' +♥'+lives:''));
  const complete=data.collection.length===wishes.length;
- const end=meters<goal?goal:meters<secret?secret:collectionGoal(meters);
+ const end=nextRunGoal(meters);
  const beginning=meters<secret?(earlyCollection&&meters>=goal?goal:0):Math.max(secret,end-1000);
  $('track').hidden=(meters>=secret||earlyCollection)&&complete;
  setHudText('goal',(end===secret&&!earlyCollection?'★ ':'🎁 ')+end+' м');
@@ -357,11 +358,11 @@ function celebrate(legend){
 function reveal(){
  if(celebration.legend){
   popup('legend','★ Легенда Пикника ★','Ты допрыгнул до 2027 года!',
-    '<p>Дед Мороз рассчитывал, что ты остановишься на тысяче. Но кто-то слишком любит дополнительные ходы!</p><p><b>Золотая шапка теперь твоя.</b></p><p>Дальше на 3000 м и каждой следующей тысяче тебя ждут новые пожелания. В новых попытках они будут открываться также на 1000 и 2027 м!</p>',
+    '<p><b>Золотая шапка теперь твоя!</b></p><p>Собирай новые пожелания на 3000 м и каждой следующей тысяче. В новых попытках они будут открываться ещё и на 1000 и 2027 м.</p>',
     [['Продолжить игру',resume,'primary'],['В меню',home,'flat']],'celebrate')
  }else{
   popup('gift','1000 м • Резиденция Деда Мороза','С Новым 2027 годом!',
-    '<p>Ты помог Пикселю вернуть пожелание! Дед Мороз приготовил для тебя кое-что особенное…</p>',
+    '<p>Ты и Пиксель добрались до цели! Дед Мороз приготовил для тебя новогоднее пожелание.</p>',
     [['Открыть подарок',()=>{tune([7,12,16,24]);showWish(true)},'primary']],'celebrate')
  }
 }
@@ -387,8 +388,8 @@ function progress(){
  hud();
  if(prev<100&&meters>=100)award('first');
  for(let i=1;i<=4;i++)if(prev<i*200&&meters>=i*200&&!flight)say(levels[i]);
- if(!flight&&prev<500&&meters>=500)say('Половина пути!');
- if(!flight&&prev<900&&meters>=900)say('До подарка 100 м!');
+ if(!flight&&(!wasGift||earlyCollection)&&prev<500&&meters>=500)say('Половина пути!');
+ if(!flight&&(!wasGift||earlyCollection)&&prev<900&&meters>=900)say('Пожелание уже близко!');
  if(!checkpoint&&meters>=goal)celebrate(false);
  if(meters>=secret&&!data.awards.includes('legend'))celebrate(true);
  collectMilestones();
