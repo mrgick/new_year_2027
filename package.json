@@ -1,8 +1,8 @@
 {
   "name": "picnic-jump-2027",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Новогодняя мини-игра клуба Пикник",
+  "description": "Новогодняя мини-игра клуба пикник",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
