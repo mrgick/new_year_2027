@@ -1,7 +1,8 @@
-function postcard(){
+function postcard(index=data.wish,previewScale=1){
   const canvas=document.createElement('canvas');
-  canvas.width=1080;canvas.height=1350;
+  canvas.width=Math.round(1080*previewScale);canvas.height=Math.round(1350*previewScale);
   const ctx=canvas.getContext('2d');
+  if(previewScale!==1)ctx.scale(previewScale,previewScale);
   const gradient=ctx.createLinearGradient(0,0,0,1350);
   gradient.addColorStop(0,'#101139');gradient.addColorStop(.56,'#5c396f');gradient.addColorStop(1,'#b33e51');
   ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1350);
@@ -21,7 +22,7 @@ function postcard(){
   cat(ctx,528,594,14,1,1);
   rect(ctx,345,594,390,19,cream);
   rect(ctx,372,613,336,9,'#9ad9e6');
-  const pair=wishes[data.wish];
+  const pair=wishes[index];
   text(pair[0],728,57,gold);
   // Длинные пожелания уменьшаем до высоты отведённого блока.
   let size=45,lines;
@@ -37,22 +38,8 @@ function postcard(){
     size--;
   }while(true);
   lines.forEach((l,i)=>text(l,925+(i-(lines.length-1)/2)*size*1.3,size,cream,600));
-  text('★   '+data.title+'   ★',1156,39,gold);
-  text('С любовью от Деда Мороза',1244,36);
+  text('★   '+(index===data.wish?data.title:'Коллекция Пикника')+'   ★',1156,39,gold);
+  text('С заботой от Деда Мороза',1244,36);
   text('и клуба «Пикник»',1290,36);
   return canvas;
-}
-function shareURL(){return CONFIG.url || (/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'')}
-async function shareGame(){
- const url=shareURL();
- const text='Помогаю коту Пикселю вернуть новогодние пожелания! Мой рекорд — '+data.best+' м. Сможешь добраться до подарка?';
- try{
-   const msg={title:'Прыжок в 2027',text};
-   if(url)msg.url=url;
-   if(navigator.share){
-     await navigator.share(msg);return;
-   }
- }catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+url);$('share').textContent='Скопировано!'}
- catch{window.prompt('Скопируй текст',text+' '+url)}
 }

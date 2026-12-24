@@ -1,22 +1,42 @@
 const badges={
  first:['Первый прыжок','Подняться на 100 м'],
- fruit:['Мандариновый магнат','Собрать 10 мандаринов за все игры'],
+ fruit:['Мандариновый магнат','Собрать '+CONFIG.fruitGoal+' мандаринов за все игры'],
  six:['Любимчик судьбы','Выбросить шестёрку'],
  star:['Звёздный кот','Собрать пять звёзд'],
  flask:['На силе Пикника','Поймать колбу'],
- lucky:['Невероятная удача','Поймать колбу в первой попытке'],
  paws:['Честными лапками','Достичь 1000 м без колбы'],
  gift:['Новогоднее чудо','Получить пожелание'],
- legend:['Легенда Пикника','Подняться на 2027 м']
+ legend:['Легенда Пикника','Подняться на 2027 м'],
+ collector:['Хранитель новогодних чудес','Собрать все '+wishes.length+' пожелания']
 };
 const recordKey='picnic.jump.2027.v1';
-let data={best:0,attempts:0,wish:null,awards:[],fruit:0,sound:true,intro:false,title:''};
+let data={best:0,attempts:0,wish:null,collection:[],awards:[],fruit:0,sound:true,intro:false,title:''};
 try{
  Object.assign(data,JSON.parse(localStorage.getItem(recordKey)||'{}'));
  data.best=Math.max(data.best,Number(localStorage.foxJumpMeters)||0);
 }catch{}
-// Если список стал короче, сохранённая награда остаётся доступной.
-if(data.wish!==null && !wishes[data.wish])data.wish=0;
+// Удалённое достижение не учитывается в старых сохранениях.
+data.awards=data.awards.filter(id=>id!=='lucky');
+// Новая цель сбора; накопленное количество мандаринов не меняем.
+if(data.fruit<CONFIG.fruitGoal)data.awards=data.awards.filter(id=>id!=='fruit');
+else if(!data.awards.includes('fruit'))data.awards.push('fruit');
+// Сохраняем личное пожелание и переносим его в коллекцию из старой версии игры.
+const validWish=i=>Number.isInteger(i)&&i>=0&&i<wishes.length;
+if(data.wish!==null){
+ data.wish=Number(data.wish);
+ if(!validWish(data.wish))data.wish=0;
+}
+const oldCollection=Array.isArray(data.collection)?data.collection:[];
+data.collection=[...new Set([...(data.wish===null?[]:[data.wish]),...oldCollection.filter(validWish)])];
+if(data.collection.length===wishes.length&&!data.awards.includes('collector'))data.awards.push('collector');
+function unlockCollectionWish(){
+ const missing=wishes.map((_,i)=>i).filter(i=>!data.collection.includes(i));
+ if(!missing.length)return null;
+ const index=missing[Math.floor(Math.random()*missing.length)];
+ data.collection.push(index);
+ save();
+ return index;
+}
 function save(){try{localStorage.setItem(recordKey,JSON.stringify(data))}catch{}}
 function award(id){
  if(data.awards.includes(id))return;

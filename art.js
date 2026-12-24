@@ -71,10 +71,10 @@ function sky(){
   for(let x of [0,w-1,18,w-19])fir(x,h+6,(x==0||x==w-1)?.39*h:.24*h,2)
 }
 function resize(){
-  W=innerWidth;
-  H=innerHeight;
+  const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2);
+  if(W===w&&H===h&&c.width===Math.floor(w*d)&&c.height===Math.floor(h*d))return;
+  W=w;H=h;
   S=Math.min(W/360,H/680,1.65);
-  let d=Math.min(devicePixelRatio,2);
   c.width=W*d;
   c.height=H*d;
   g.setTransform(d,0,0,d,0,0);
@@ -238,13 +238,24 @@ function item(k,x,y,s=1){
  }else if(k==='star')star(0,0,2);
  g.restore()
 }
+// Один мини-спрайт свечения на цвет вместо дорогих динамических теней.
+const lightColors=[gold,coral,'#54f3cb','#fff8d5'];
+const lightGlows=lightColors.map(color=>{
+ const tile=document.createElement('canvas');tile.width=tile.height=20;
+ const ctx=tile.getContext('2d'),glow=ctx.createRadialGradient(10,10,1,10,10,10);
+ glow.addColorStop(0,color+'c0');glow.addColorStop(1,color+'00');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,20,20);return tile;
+});
 function lights(x,y,w,n,drop){
+ const alpha=g.globalAlpha;
  for(let i=0;i<=n;i++){
   const Y=y+drop*Math.sin(i/n*pi),X=x+w*i/n;
   rect(g,X,Y,w/n+1,2,ink);
-  const color=[gold,coral,'#54f3cb','#fff8d5'][i%4];
-  g.shadowColor=color;g.shadowBlur=5+4*Math.sin(i+T*3);
-  rect(g,X,Y+2,4,6,color);g.shadowBlur=0
+  const color=lightColors[i%4],size=14+6*Math.sin(i+T*3);
+  g.globalAlpha=alpha*.68;
+  g.drawImage(lightGlows[i%4],X+2-size/2,Y+5-size/2,size,size);
+  g.globalAlpha=alpha;
+  rect(g,X,Y+2,4,6,color);
  }
 }
 function club(x,y,s,withLogo=true){
@@ -264,22 +275,57 @@ function club(x,y,s,withLogo=true){
  g.font='700 11px Arial, "DejaVu Sans", sans-serif';g.fillStyle=cream;g.textAlign='center';g.fillText('ПИКНИК',withLogo?7:0,-54);
  lights(-66,-48,132,14,6);R(-76,1,152,6,'#e1edff');g.restore()
 }
+// Дед Мороз: отдельный пиксельный кадр с шубой и бородой.
+const santaPixels=[
+ '          ooooooo         ',
+ '        oobbbbbddoo       ',
+ '      ooblllllbbbddoo     ',
+ '     oobllllbbbbbbddoo    ',
+ '     odbllbbbbbbbbbddo    ',
+ '    ovwfffffffwwwwwwwvo   ',
+ '    owwfffwwwwwwffffwvo   ',
+ '    ovvvvvvvvvvvvvvvvvo   ',
+ '     ovvtttttttppppvvo    ',
+ '     ovpwwwtttttwwwpvo    ',
+ '    ovvpteettttteeppvvo   ',
+ '    ovpprtettpttetrppvo   ',
+ '     ovwwwwtttttwwwwvo    ',
+ '     ovwwwwweewwwwwwvo    ',
+ '    odvwwwwwwwwwwwwwvdo   ',
+ '   oddbvwffwwwwwffwvbddo  ',
+ '  odlllvwwffwwwwwwwvbbddo ',
+ ' odlllbbvwwvwwwwwwvbbvwwo ',
+ ' owwvbbbvwwwfwwwwvvbbvwwaa',
+ ' aawwvbbbvwwwwfwwvbbbvvaad',
+ '  aavvlllbvwwwwwvbbbbbbdd ',
+ '   odbllbbbvwwwvbbbbbbdo  ',
+ '    oblllbbbvvvvbbbbbbo   ',
+ '   odlllblbbwwvvbbblbbdo  ',
+ '   obllblbbbwwvvbblblbdo  ',
+ '  odbbbbbbbbwwvvbbblbbbdo ',
+ '  ovwwwwwwwwvvvwwwwwwwwvo ',
+ '   owffffffwwwwwfffffwwo  ',
+ '    onnnnnno   onnnnnno   ',
+ '    oooooooo   oooooooo   '
+];
+const santaPalette={o:ink,d:'#234b98',b:'#318cdb',l:'#76d9fa',a:'#4375a7',
+ v:'#aab9d4',w:cream,f:'#fff9ed',p:'#eca084',t:'#ffd1a5',r:'#db6f73',
+ e:'#382435',n:'#55476a'};
+let santaFrame;
 function santa(x,y,s){
- sprite([
- '      www      ',
- '    bbbbww     ',
- '   dbbbblbbd   ',
- '  wwwwwwwwww   ',
- '  wpooppoopw   ',
- '  wppprrpppw   ',
- '  wwwwwwwwww   ',
- ' dbwwwrrwwwbd  ',
- 'wblbwwwwwwblbw ',
- 'wdbbboyyobbbdw ',
- '  dbbbwwbbbd   ',
- '  wwwwwwwwww   ',
- '   ooo  ooo    '
- ],{b:'#2886f4',d:'#1445ac',l:'#65ccff',r:coral,p:'#ffba89',y:gold,w:cream,o:ink},x,y,s)
+ if(!santaFrame){
+   santaFrame=document.createElement('canvas');
+   santaFrame.width=santaPixels[0].length;
+   santaFrame.height=santaPixels.length;
+   const pen=santaFrame.getContext('2d');
+   santaPixels.forEach((row,j)=>[...row].forEach((k,i)=>{
+     if(!santaPalette[k])return;
+     pen.fillStyle=santaPalette[k];pen.fillRect(i,j,1,1);
+   }));
+ }
+ g.save();g.imageSmoothingEnabled=false;
+ g.drawImage(santaFrame,x-santaFrame.width*s/2,y-santaFrame.height*s,santaFrame.width*s,santaFrame.height*s);
+ g.restore()
 }
 function fireworks(time){
  for(let i=0;i<7;i++){
@@ -414,40 +460,54 @@ function drawHome(){
  star(-105,-46+Math.cos(T*2)*4,2.5);star(110,-78+Math.sin(T*2)*4,2);
  g.restore()
 }
+// Кэшируем неподвижные пиксельные детали домов и ёлок в маленькие тайлы,
+// чтобы каждый кадр рисовать их одним drawImage, а не сотнями fillRect.
+const cityTiles=Array.from({length:3},(_,variant)=>{
+ const tile=document.createElement('canvas');tile.width=74;tile.height=274;
+ const ctx=tile.getContext('2d'),y=32,x=0;
+ rect(ctx,x+2,y,69,240,'#292358');
+ rect(ctx,x+49,y-27,10,31,ink);rect(ctx,x+47,y-30,14,5,cream);
+ for(let j=-36;j<=36;j++){
+   const h=26-Math.abs(j)*.6;
+   rect(ctx,x+36+j,y-h,1,h+4,'#582b57');rect(ctx,x+36+j,y-h,1,5,'#d0cfea');
+ }
+ for(let row=0;row<5;row++)for(let j=0;j<3;j++){
+   const u=x+9+j*19,v=y+16+row*30;
+   rect(ctx,u,v,10,14,(row+j+variant)%3?'#eeb15e':'#40356e');rect(ctx,u+4,v,2,14,'#2c2349');rect(ctx,u-1,v+13,12,3,'#afaaca');
+ }
+ return tile;
+});
+const forestTiles=[0,1].map(layer=>{
+ const tile=document.createElement('canvas');tile.width=60;tile.height=306;
+ const ctx=tile.getContext('2d'),x=30;
+ rect(ctx,x-4,54,8,250,'#241c48');
+ for(let k=0;k<5;k++)for(let t=0;t<45;t+=3){
+   const d=(t*.45+k*1.7)|0,top=k*30+t;
+   rect(ctx,x-d,top,2*d+1,4,layer?'#102846':'#283a61');
+   if(t<10||t===33)rect(ctx,x-d,top,d+2,4,'#a1b7e6');
+ }
+ return tile;
+});
 // Дома, лес и звёзды уходят за нижний край с разной скоростью.
 function landscape(m){
  if(m>92 && m<475){
    const alpha=clamp(Math.min((m-92)/80,(475-m)/110),0,1);
    g.save();g.globalAlpha=alpha;
-   const s=Math.max(1,H/490);
-   g.scale(s,s);
+   const s=Math.max(1,H/490);g.scale(s,s);
    for(let i=-1;i<W/s/72+1;i++){
-     const x=i*72, y=H/s*.69+Math.cos(i*45)*36+(m-200)*.31;
-     rect(g,x+2,y,69,240,'#292358');
-     rect(g,x+49,y-27,10,31,ink);rect(g,x+47,y-30,14,5,cream);
-     for(let j=-36;j<=36;j++){
-       const h=26-Math.abs(j)*.6;
-       rect(g,x+36+j,y-h,1,h+4,'#582b57');rect(g,x+36+j,y-h,1,5,'#d0cfea');
-     }
-     for(let row=0;row<5;row++)for(let j=0;j<3;j++){
-       const u=x+9+j*19,v=y+16+row*30;
-       rect(g,u,v,10,14,(row+j+i)%3?'#eeb15e':'#40356e');rect(g,u+4,v,2,14,'#2c2349');rect(g,u-1,v+13,12,3,'#afaaca');
-     }
+     const x=i*72,y=H/s*.69+Math.cos(i*45)*36+(m-200)*.31;
+     g.drawImage(cityTiles[(i%3+3)%3],Math.round(x),Math.round(y-32));
    }
-   g.restore()
+   g.restore();
  }
  if(m>315 && m<745){
    g.save();g.globalAlpha=clamp(Math.min((m-315)/90,(745-m)/120),0,1);
    const s=H/470;g.scale(s,s);
    for(let j=0;j<2;j++)for(let i=0;i<W/s/45+2;i++){
      const xx=i*45+j*20,yy=260+j*76+Math.cos(i*14)*52+(m-400)*.36;
-     rect(g,xx-4,yy+54,8,250,'#241c48');
-     for(let k=0;k<5;k++)for(let t=0;t<45;t+=3){
-       const d=(t*.45+k*1.7)|0,top=yy+k*30+t;
-       rect(g,xx-d,top,2*d+1,4,j?'#102846':'#283a61');
-       if(t<10||t===33)rect(g,xx-d,top,d+2,4,'#a1b7e6')
-     }
-   }g.restore()
+     g.drawImage(forestTiles[j],Math.round(xx-30),Math.round(yy));
+   }
+   g.restore();
  }
  if(m>970){
    g.save();g.globalAlpha=clamp((m-970)/100,0,1);
@@ -455,6 +515,6 @@ function landscape(m){
      const x=(i*.618*W)%W,y=(i*101.59+m*.4)%H;
      rect(g,x,y,i%4?1:2,2,cream);
      if(i%14===0){rect(g,x-4,y,10,2,'#87edfa');rect(g,x,y-4,2,10,cream)}
-   }g.restore()
+   }g.restore();
  }
 }
