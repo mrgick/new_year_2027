@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прыжок в 2027 — Пикник</title>
+<meta name="theme-color" content="#111635">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Прыжок в 2027 — Пикник">
+<meta property="og:description" content="Помоги Пикселю подняться на 1000 метров и получи своё пожелание на 2027 год.">
+<meta property="og:image" content="assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.a8f89ddcbf6a.css">
+</head>
+<body>
+<img id="clubLogo" hidden src="assets/logo.webp" alt="">
+<canvas id="world" aria-label="Игра Прыжок в 2027"></canvas>
+<header id="bar">
+ <button id="best" aria-label="Рекорд и достижения"><svg viewBox="0 0 24 24"><path d="M5 2h14v2h4v6h-2v2h-3v2h-3v2h-2v3h5v3H6v-3h5v-3H9v-2H6v-2H3v-2H1V4h4zm0 4H3v3h2zm14 0v3h2V6z" fill-rule="evenodd"/></svg><span id="record">0 м</span></button>
+ <div id="tools"><button id="pause" aria-label="Пауза" hidden>Ⅱ</button><button id="sound" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2"/></svg></button></div>
+</header>
+<section id="hud" hidden>
+ <strong id="height"></strong><div id="energy"></div>
+ <div id="track"><i id="fill"></i><span id="goal"></span></div>
+ <div id="toast" role="status"></div>
+</section>
+<main id="home" aria-label="Пикник. Прыжок в 2027">
+ <button id="pet" aria-label="Погладить кота Пикселя"></button>
+ <div id="meow" hidden></div>
+ <div id="menu">
+ <div id="mission">Доберись до <b>1000 м</b> и получи<br>своё пожелание на 2027 год!</div>
+ <button id="start" class="primary">▶  Играть</button>
+ <button id="myWish">Мои пожелания · 0/60</button>
+ <div class="links"><button id="story">История</button><button id="badges">Награды</button></div>
+ <small>С заботой от <a class="santa">Деда Мороза ↗</a> для <a class="chat">«Пикника» ↗</a></small>
+ </div>
+</main>
+<div id="overlay" hidden><section id="box" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<audio id="waltz" loop preload="auto" src="assets/waltz.mp3"></audio>
+<script src="game.6813f248a319.js"></script>
+</body>
+</html>
