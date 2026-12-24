@@ -1,7 +1,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--cream:#fff0d3;--gold:#ffda7e;--dark:#101433;--red:#e95d60;--safe:max(12px,env(safe-area-inset-top))}
+:root{--cream:#fff0d3;--gold:#ffda7e;--dark:#101433;--red:#e95d60;--safe:12px}
 body{margin:0;background:var(--dark);color:var(--cream);font:650 16px/1.4 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;text-align:center}
-#world,#home,#overlay{position:fixed;inset:0;width:100%;height:100%}
+#world,#home,#overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%}
 #world,#home,#hud,header{touch-action:none}
 #home,#hud{pointer-events:none}
 #menu,#pet,button,a{pointer-events:auto}
@@ -10,35 +10,35 @@ button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;m
 button:active,a:active{transform:translateY(2px);box-shadow:none}
 :focus-visible{outline:3px solid #ffde73;outline-offset:3px}
 @media(hover:hover){button:hover,a:hover{filter:brightness(1.17)}}
-header{position:fixed;left:0;right:0;top:var(--safe);display:flex;justify-content:space-between;margin:auto;width:min(94%,1000px);z-index:2;pointer-events:none}
+header{position:fixed;left:0;right:0;top:var(--safe);display:flex;justify-content:space-between;margin:auto;width:94%;max-width:1000px;width:min(94%,1000px);z-index:2;pointer-events:none}
 header button{background:#111638de;border-color:#6b75a4;min-width:42px;padding:6px 10px;font-weight:850}
 svg{width:21px;height:21px;fill:currentColor}
 #best{color:var(--gold);font-size:15px}
 #tools,.links{display:flex;gap:8px;justify-content:center}
 
 
-#pet{position:absolute;left:50%;top:35%;width:min(36vw,170px);height:21%;transform:translateX(-50%);background:none;box-shadow:none;border:0}
+#pet{position:absolute;left:50%;top:35%;width:36vw;max-width:170px;width:min(36vw,170px);height:21%;transform:translateX(-50%);background:none;box-shadow:none;border:0}
 #meow{position:absolute;top:34%;left:50%;transform:translateX(-50%);background:#fff0d3;color:#141633;padding:7px 15px;border-radius:12px;font-size:14px;width:max-content;max-width:90vw}
-#menu{position:absolute;top:57%;left:0;right:0;display:grid;justify-items:center;gap:clamp(9px,1.9vh,20px);padding-bottom:env(safe-area-inset-bottom)}
-#mission{font-size:clamp(16px,2.25vh,22px);line-height:1.32;font-weight:800;text-shadow:0 2px 3px #070a26}
+#menu{position:absolute;top:57%;left:0;right:0;display:grid;justify-items:center;gap:12px;gap:clamp(9px,1.9vh,20px);padding-bottom:env(safe-area-inset-bottom)}
+#mission{font-size:18px;font-size:clamp(16px,2.25vh,22px);line-height:1.32;font-weight:800;text-shadow:0 2px 3px #070a26}
 b,#energy,#goal{color:var(--gold)}
 .primary{background:linear-gradient(#ff7973,#e44751);box-shadow:inset 0 4px #ffada0,0 5px #962a42,0 8px var(--dark);border:2px solid var(--dark);color:#fff7e1;font-weight:900;font-size:19px;text-shadow:0 2px #9f3041;min-height:51px;width:100%}
-#start{width:min(270px,76vw);height:clamp(52px,7.5vh,70px);font-size:24px;white-space:pre}
+#start{width:76vw;max-width:270px;width:min(270px,76vw);height:56px;height:clamp(52px,7.5vh,70px);font-size:24px;white-space:pre}
 #myWish{color:var(--gold);min-height:38px}
 .links{margin-top:3px;gap:6px}
 .links>*{min-height:39px;font-size:14px;background:#12183ee6;border:1px solid #8591ba;padding:6px 12px}
-small{display:block;color:#ecedff;font-size:clamp(11px,1.6vh,14px);text-shadow:0 2px 4px #080b28}
+small{display:block;color:#ecedff;font-size:12px;font-size:clamp(11px,1.6vh,14px);text-shadow:0 2px 4px #080b28}
 #hud{position:fixed;left:0;right:0;top:var(--safe);margin:auto;text-shadow:0 2px 3px #111432}
-#height{font-size:clamp(19px,4vw,26px);font-weight:900;line-height:1.1}
+#height{font-size:21px;font-size:clamp(19px,4vw,26px);font-weight:900;line-height:1.1}
 #energy{font-size:13px;min-height:21px}
-#track{position:relative;margin:13px auto 0;width:min(74%,330px);height:9px;background:#0c112f;border:1px solid #747ba6;border-radius:10px}
+#track{position:relative;margin:13px auto 0;width:74%;max-width:330px;width:min(74%,330px);height:9px;background:#0c112f;border:1px solid #747ba6;border-radius:10px}
 #fill{display:block;background:linear-gradient(90deg,#f16665,#ffda71);height:100%;border-radius:8px}
 #goal{position:absolute;right:-12px;top:-7px;padding:1px 7px;background:#141736;border-radius:10px;font-size:12px}
 #toast{margin:18px auto 0;padding:6px 13px;border-radius:12px;background:#131637ec;width:max-content;max-width:94%;font-size:14px;color:#ffe496}
 #toast:empty{display:none}
-#overlay{background:#070a27ab;display:grid;place-items:center;z-index:5;padding:12px;overflow:auto}
-#box{max-height:95vh;max-height:95dvh;overflow:auto;width:min(410px,100%);display:grid;gap:14px;padding:24px;border:2px solid #9189c9;background:linear-gradient(165deg,#2e3067,#101635);border-radius:24px;box-shadow:0 8px #0b1030,0 15px 55px #080a29aa}
-#box h1{font-weight:950;color:var(--gold);font-size:clamp(23px,4vh,32px);line-height:1.12;margin:0}
+#overlay{background:#070a27ab;display:grid;align-items:center;justify-items:center;place-items:center;z-index:5;padding:12px;overflow:auto}
+#box{max-height:95vh;max-height:95dvh;overflow:auto;width:100%;max-width:410px;width:min(410px,100%);display:grid;gap:14px;padding:24px;border:2px solid #9189c9;background:linear-gradient(165deg,#2e3067,#101635);border-radius:24px;box-shadow:0 8px #0b1030,0 15px 55px #080a29aa}
+#box h1{font-weight:950;color:var(--gold);font-size:26px;font-size:clamp(23px,4vh,32px);line-height:1.12;margin:0}
 #box p{margin:0;font-size:16px;font-weight:550;line-height:1.48}
 #box .tag{letter-spacing:2px;color:#f9b2a3;text-transform:uppercase;font-size:12px}
 #box .stat{font-size:36px;color:#fff5dc;font-weight:900}
@@ -73,12 +73,12 @@ small{display:block;color:#ecedff;font-size:clamp(11px,1.6vh,14px);text-shadow:0
 
 /* Коллекция пожеланий — компактный альбом в существующем игровом меню. */
 #myWish{font-size:15px;min-height:38px;max-width:90vw}
-#box.album{padding:18px;gap:12px;width:min(450px,100%)}
+#box.album{padding:18px;gap:12px;width:100%;max-width:450px;width:min(450px,100%)}
 .album-count{display:grid;gap:7px;color:var(--gold);font-size:15px}
 .album-track{height:8px;overflow:hidden;border-radius:12px;background:#111735;border:1px solid #747ba6}
 .album-track i{height:100%;display:block;background:linear-gradient(90deg,#f16665,#ffda71);border-radius:8px}
 #box .album-note{font-size:14px;line-height:1.35;color:#e1e5ff}
-.album-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:min(45vh,420px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.album-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:45vh;max-height:min(45vh,420px);overflow:auto;overscroll-behavior:contain;padding:2px}
 .album-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:88px;padding:7px 4px;border:1px solid #626c9f;border-radius:11px;background:#141a40;color:#bac2e7}
 .album-slot.opened{background:#282b5b;border-color:#deb86e;color:var(--cream);box-shadow:none}
 .album-slot.personal{border:2px solid var(--gold);background:#413052}
@@ -94,3 +94,10 @@ small{display:block;color:#ecedff;font-size:clamp(11px,1.6vh,14px);text-shadow:0
 #box.reward #rewardPreview{display:flex;justify-content:center;min-height:0}
 #box.reward #rewardPreview canvas{width:auto;max-width:100%;height:auto;max-height:53vh;max-height:53dvh;object-fit:contain;image-rendering:auto;border-radius:12px}
 #downloadReward{color:var(--gold);font-size:14px;min-height:38px}
+
+@supports (top: max(12px, env(safe-area-inset-top))) { :root { --safe: max(12px, env(safe-area-inset-top)); } }
+
+.no-flex-gap button svg + *, .no-flex-gap a svg + * { margin-left:7px; }
+.no-flex-gap #tools > * + *, .no-flex-gap #box .row > * + * { margin-left:8px; }
+.no-flex-gap .links > * + * { margin-left:6px; }
+.no-flex-gap #box .award > * + * { margin-left:10px; }

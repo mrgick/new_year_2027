@@ -1,0 +1,33 @@
+{
+  "name": "picnic-jump-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Новогодняя мини-игра клуба Пикник",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs dist",
+    "test": "node --test tests/*.test.cjs",
+    "test:browser": "node scripts/smoke.mjs",
+    "pretest": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "browserslist": [
+    "Chrome >= 70",
+    "Firefox >= 68",
+    "Safari >= 12",
+    "iOS >= 12",
+    "Edge >= 79"
+  ],
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@babel/preset-env": "7.29.20",
+    "browserslist": "4.30.0",
+    "lightningcss": "1.33.0",
+    "playwright-core": "1.66.1",
+    "terser": "5.51.4"
+  }
+}

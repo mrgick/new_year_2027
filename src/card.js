@@ -30,8 +30,8 @@ function postcard(index=data.wish,previewScale=1){
     ctx.font='600 '+size+'px Arial, "DejaVu Sans", sans-serif';
     lines=[''];
     for(const word of pair[1].trim().split(/\s+/)){
-      const next=(lines.at(-1)+' '+word).trim();
-      if(lines.at(-1) && ctx.measureText(next).width>888)lines.push(word);
+      const next=(lines[lines.length-1]+' '+word).trim();
+      if(lines[lines.length-1] && ctx.measureText(next).width>888)lines.push(word);
       else lines[lines.length-1]=next;
     }
     if(lines.length*size*1.3<=356 || size<=18)break;

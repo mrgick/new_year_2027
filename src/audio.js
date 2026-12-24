@@ -1,7 +1,7 @@
 let audio;
 function unlock(){
  if(!data.sound)return;
- try{audio??=new AudioContext();audio.resume()}catch{}
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
 }
 function tone(n,len=.28,amp=.055,type='sine',delay=0,end=n){
  if(!audio||!data.sound||!Number.isFinite(n)||!Number.isFinite(end))return;

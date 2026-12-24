@@ -54,7 +54,7 @@ function screenMode(next){
  $('home').hidden=mode!=='home';
  $('hud').hidden=$('pause').hidden=mode!=='play';
  $('bar').hidden=mode!=='home'&&mode!=='play';
- overlay.hidden=true;overlay.className='';box.className='';box.replaceChildren();
+ overlay.hidden=true;overlay.className='';box.className='';box.textContent='';
  $('meow').hidden=true;
 }
 function home(){celebration=null;screenMode('home');save()}
@@ -155,7 +155,7 @@ function start(){
  const chance=wasGift?CONFIG.afterWish:CONFIG.odds[Math.min(data.attempts,6)-1];
  flaskRow=!wasGift&&data.attempts>=6?1:Math.random()<chance?7+Math.floor(Math.random()*21):-1;
  populate();hud();tone(2);
- say(matchMedia('(pointer:coarse)').matches?'Удерживай левую или правую половину экрана':'Двигайся клавишами A / D или стрелками',3.5)
+ say((matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&!('PointerEvent' in window)))?'Удерживай левую или правую половину экрана':'Двигайся клавишами A / D или стрелками',3.5)
 }
 function resume(){
  unlock();screenMode('play');hud();
@@ -206,14 +206,38 @@ window.onkeydown=e=>{
 window.onkeyup=e=>keys.delete(e.code);
 // Пока палец прижат, половина экрана задаёт направление.
 const side = e => e.clientX < W/2 ? -1 : 1;
-window.onpointerdown = e => {
-  if(mode!=='play' || e.pointerType==='mouse' || e.target.closest('button')) return;
-  fingers.set(e.pointerId, side(e));
-};
-window.onpointermove = e => {
-  if(fingers.has(e.pointerId)) fingers.set(e.pointerId, side(e));
-};
-window.onpointercancel = window.onpointerup = e => fingers.delete(e.pointerId);
+if('PointerEvent' in window || !('ontouchstart' in window)){
+  window.onpointerdown = e => {
+    if(mode!=='play' || e.pointerType==='mouse' || e.target.closest('button')) return;
+    fingers.set(e.pointerId, side(e));
+  };
+  window.onpointermove = e => {
+    if(fingers.has(e.pointerId)) fingers.set(e.pointerId, side(e));
+  };
+  window.onpointercancel = window.onpointerup = e => fingers.delete(e.pointerId);
+}else{
+  // Safari до поддержки Pointer Events: обрабатываем касания напрямую.
+  window.addEventListener('touchstart',e=>{
+    if(mode!=='play'||e.target.closest('button'))return;
+    for(let i=0;i<e.changedTouches.length;i++){
+      const t=e.changedTouches[i];fingers.set(t.identifier,side(t));
+    }
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  window.addEventListener('touchmove',e=>{
+    let handled=false;
+    for(let i=0;i<e.changedTouches.length;i++){
+      const t=e.changedTouches[i];
+      if(fingers.has(t.identifier)){fingers.set(t.identifier,side(t));handled=true}
+    }
+    if(handled&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  const endTouch=e=>{
+    for(let i=0;i<e.changedTouches.length;i++)fingers.delete(e.changedTouches[i].identifier);
+  };
+  window.addEventListener('touchend',endTouch);
+  window.addEventListener('touchcancel',endTouch);
+}
 
 function burst(px,py,color) {
   for(let i=0;i<13;i++)dust.push({x:px,y:py,dx:Math.random()*200-100,
@@ -259,7 +283,7 @@ function randomKind(altitude){
  return kind;
 }
 function createRow(){
- const n=nextId++,prev=platforms.at(-1),diff=Math.min(1,n/165);
+ const n=nextId++,prev=platforms[platforms.length-1],diff=Math.min(1,n/165);
  const altitude=n?prev.y+75+Math.random()*18+40*diff:0;
  // Разный маршрут с контролируемой дистанцией прыжков, включая первые платформы.
  const distance=n<4?30+Math.random()*60:46+Math.random()*87;
@@ -281,7 +305,7 @@ function populate(){
  // Массив отсортирован по высоте. Удаляем элементы только когда они действительно уходят вниз.
  while(cut<platforms.length-1&&platforms[cut].y<=cutoff)cut++;
  if(cut)platforms.splice(0,cut);
- while(!platforms.length||platforms.at(-1).y<camera+view()+180)createRow()
+ while(!platforms.length||platforms[platforms.length-1].y<camera+view()+180)createRow()
 }
 let recordSavePending=false;
 function saveRecordSoon(){
