@@ -1,0 +1,93 @@
+name: Build and deploy game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test
+        # npm test runs npm run build first via the pretest script.
+        run: npm test
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Update gh-pages branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/version.json
+
+          publish_dir="$(mktemp -d)"
+          rmdir "$publish_dir"
+          trap 'git worktree remove --force "$publish_dir" 2>/dev/null || true' EXIT
+
+          if [[ -n "$(git ls-remote --heads origin refs/heads/gh-pages)" ]]; then
+            git fetch --no-tags origin refs/heads/gh-pages
+            git worktree add --detach "$publish_dir" FETCH_HEAD
+          else
+            git worktree add --detach "$publish_dir" HEAD
+            git -C "$publish_dir" switch --orphan gh-pages
+          fi
+
+          # The branch contains only the current dist/ (including hidden files).
+          git -C "$publish_dir" rm -r -f --ignore-unmatch .
+          cp -a "$GITHUB_WORKSPACE/dist/." "$publish_dir/"
+          git -C "$publish_dir" add -A
+
+          if git -C "$publish_dir" diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git -C "$publish_dir" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Deploy ${GITHUB_SHA:0:7}"
+            git push origin "$(git -C "$publish_dir" rev-parse HEAD):refs/heads/gh-pages"
+          fi
+
+      - name: Upload production files
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
