@@ -7,7 +7,7 @@ const badges={
  paws:['Честными лапками','Достичь 1000 м без колбы'],
  gift:['Новогоднее чудо','Получить пожелание'],
  legend:['Легенда Пикника','Подняться на 2027 м'],
- collector:['Хранитель новогодних чудес','Собрать все '+wishes.length+' пожелания']
+ collector:['Хранитель новогодних чудес','Собрать все '+wishes.length+' пожеланий']
 };
 const recordKey='picnic.jump.2027.v1';
 let data={best:0,attempts:0,wish:null,collection:[],awards:[],fruit:0,sound:true,intro:false,title:''};
@@ -28,7 +28,9 @@ if(data.wish!==null){
 }
 const oldCollection=Array.isArray(data.collection)?data.collection:[];
 data.collection=[...new Set([...(data.wish===null?[]:[data.wish]),...oldCollection.filter(validWish)])];
-if(data.collection.length===wishes.length&&!data.awards.includes('collector'))data.awards.push('collector');
+// При расширении альбома уже открытые открытки остаются, но награда требует всей коллекции.
+if(data.collection.length<wishes.length)data.awards=data.awards.filter(id=>id!=='collector');
+else if(!data.awards.includes('collector'))data.awards.push('collector');
 function unlockCollectionWish(){
  const missing=wishes.map((_,i)=>i).filter(i=>!data.collection.includes(i));
  if(!missing.length)return null;
