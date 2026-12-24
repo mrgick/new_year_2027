@@ -3,10 +3,10 @@ const badges={
  fruit:['Мандариновый магнат','Собрать '+CONFIG.fruitGoal+' мандаринов за все игры'],
  six:['Любимчик судьбы','Выбросить шестёрку'],
  star:['Звёздный кот','Собрать пять звёзд'],
- flask:['На силе Пикника','Поймать колбу'],
+ flask:['На силе пикника','Поймать колбу'],
  paws:['Честными лапками','Достичь 1000 м без колбы'],
  gift:['Новогоднее чудо','Получить пожелание'],
- legend:['Легенда Пикника','Подняться на 2027 м'],
+ legend:['Легенда пикника','Подняться на 2027 м'],
  collector:['Хранитель новогодних чудес','Собрать все '+wishes.length+' пожеланий']
 };
 const recordKey='picnic.jump.2027.v1';
@@ -15,6 +15,8 @@ try{
  Object.assign(data,JSON.parse(localStorage.getItem(recordKey)||'{}'));
  data.best=Math.max(data.best,Number(localStorage.foxJumpMeters)||0);
 }catch{}
+// Обновляем написание названия клуба и в ранее сохранённом титуле.
+if(typeof data.title==='string')data.title=data.title.replace(/пикник/gi,'пикник');
 // Удалённое достижение не учитывается в старых сохранениях.
 data.awards=data.awards.filter(id=>id!=='lucky');
 // Новая цель сбора; накопленное количество мандаринов не меняем.

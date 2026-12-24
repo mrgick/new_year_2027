@@ -17,7 +17,7 @@ function postcard(index=data.wish,previewScale=1){
   };
   for(let k of [23,35]){ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.strokeRect(k,k,1080-2*k,1350-2*k)}
   flask(ctx,368,106,2.1);
-  text('      П И К Н И К',122,39,gold);
+  text('      п и к н и к',122,39,gold);
   text('С Новым 2027 годом!',238,78);
   cat(ctx,528,594,14,1,1);
   rect(ctx,345,594,390,19,cream);
@@ -38,8 +38,8 @@ function postcard(index=data.wish,previewScale=1){
     size--;
   }while(true);
   lines.forEach((l,i)=>text(l,925+(i-(lines.length-1)/2)*size*1.3,size,cream,600));
-  text('★   '+(index===data.wish?data.title:'Коллекция Пикника')+'   ★',1156,39,gold);
+  text('★   '+(index===data.wish?data.title:'Коллекция пикника')+'   ★',1156,39,gold);
   text('С заботой от Деда Мороза',1244,36);
-  text('и клуба «Пикник»',1290,36);
+  text('и клуба «пикник»',1290,36);
   return canvas;
 }

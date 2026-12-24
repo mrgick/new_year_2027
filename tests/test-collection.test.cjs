@@ -94,7 +94,7 @@ run('album()');
 assert.equal($('albumGrid').children.filter(e=>e.tagName==='BUTTON').length,5);
 $('albumGrid').children[1].onclick();
 assert.equal($('postcard').alt,run("wishes[data.collection[1]].join('. ')"));
-assert.ok(game.drawn.includes('★   Коллекция Пикника   ★'));
+assert.ok(game.drawn.includes('★   Коллекция пикника   ★'));
 assert.match($('box').innerHTML,/пожелание-\d+\.png/);
 assert.equal(run('data.wish'),17);
 run('start();meters=3000;collectMilestones()');

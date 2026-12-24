@@ -86,6 +86,10 @@ window.onresize=resize;
 
 // Пиксельные буквы заголовка
 const font={
+  'п':'00000/00000/11111/10001/10001/10001/10001',
+  'и':'00000/00000/10001/10011/10101/11001/10001',
+  'к':'00000/00000/10001/10010/11100/10010/10001',
+  'н':'00000/00000/10001/10001/11111/10001/10001',
   'Ш':'10101/10101/10101/10101/10101/10101/11111',
   'Е':'11111/10000/10000/11110/10000/10000/11111',
   'Л':'01111/01001/01001/01001/01001/01001/10001',
@@ -272,7 +276,7 @@ function club(x,y,s,withLogo=true){
  }
  R(-15,-33,30,37,ink);R(-12,-31,24,32,'#b04c4b');R(-9,-27,18,18,gold);R(-1,-27,2,18,ink);
  R(-36,-70,72,22,ink);if(withLogo)flask(g,-25,-58,.48,false);
- g.font='700 11px Arial, "DejaVu Sans", sans-serif';g.fillStyle=cream;g.textAlign='center';g.fillText('ПИКНИК',withLogo?7:0,-54);
+ g.font='700 11px Arial, "DejaVu Sans", sans-serif';g.fillStyle=cream;g.textAlign='center';g.fillText('пикник',withLogo?7:0,-54);
  lights(-66,-48,132,14,6);R(-76,1,152,6,'#e1edff');g.restore()
 }
 // Дед Мороз: отдельный пиксельный кадр с шубой и бородой.
@@ -416,7 +420,7 @@ function picnicHeading(mid,top,wide){
  if(W<440 || wide)mid+=8;
  const centerY=top*.51;
  g.save();g.translate(mid-W/2+7*unit,0);
- title('ПИКНИК',centerY-3.8*unit,unit,'#fff4da','#cc7c80');
+ title('пикник',centerY-4.8*unit,unit,'#fff4da','#cc7c80');
  g.restore();
  const logo=$('clubLogo');
  if(logo.naturalWidth){

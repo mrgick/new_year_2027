@@ -5,7 +5,7 @@ const scale=()=>Math.min(W/width,H/590);
 const view=()=>H/scale();
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const keys=new Set(),fingers=new Map();
-const levels=['Двор «Пикника»','Заснеженный город','Сказочный лес','Над облаками','Северное сияние','Звёздное небо'];
+const levels=['Двор «пикника»','Заснеженный город','Сказочный лес','Над облаками','Северное сияние','Звёздное небо'];
 const quotes=['Пиксель требует переброс!','Это была тренировочная партия.','Правила прочитали неправильно. Начинаем заново!','Кто-то перевернул игровое поле.','Неудачный бросок кубика…','Кот использовал одну из девяти жизней.','А можно отменить последний ход?','Кажется, пора перечитать правила.','Дед Мороз делает вид, что ничего не видел.','Ещё одну партию и точно спать!','Главное — участие. Но давай ещё раз.','Это не поражение. Это изучение механик.'];
 const quips=['Ты сюда кота гладить пришёл или за подарком?','Я вообще-то спал.','Кто-нибудь видел мой кубик?','Сначала покорми, потом играй.','Мяу. Это всё, что я скажу.'];
 let x,y,vx,vy,camera,peak,meters,energy,lives,worldTime,facing,squash,trail,nextId,platforms,dust;
@@ -16,7 +16,7 @@ const collectionGoal=m=>Math.max(3000,(Math.floor(m/1000)+1)*1000);
 const nextRunGoal=m=>m<goal&&(!wasGift||earlyCollection)?goal:m<secret?secret:collectionGoal(m);
 const followingCollectionMilestone=m=>m===goal?secret:m===secret?3000:m+1000;
 const box=$('box'), overlay=$('overlay');
-const chat=CONFIG.chat?'<a class="chat">Чат Пикника ↗</a>':'';
+const chat=CONFIG.chat?'<a class="chat">Чат пикника ↗</a>':'';
 function chatLinks(){
  for(const key of ['chat','santa']){
    document.querySelectorAll('.'+key).forEach(a=>{
@@ -72,7 +72,7 @@ function popup(next,tag,title,body,buttons,style=''){
 }
 function story(first){
  const begin=()=>{data.intro=true;save();start()};
- popup('story','Пикник • Прыжок в 2027','Новогоднее приключение Пикселя',
+ popup('story','пикник • Прыжок в 2027','Новогоднее приключение Пикселя',
  '<p>Помоги Пикселю подняться на 1000 метров и получи своё пожелание на 2027 год.</p>',
  [['Вперёд!',begin,'primary'],[first?'Пропустить':'В меню',first?begin:home,'flat']]);
 }
@@ -94,7 +94,7 @@ function album(){
    '<div class="album-track" role="progressbar" aria-label="Коллекция пожеланий" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+count+'"><i style="width:'+(count/total*100)+'%"></i></div></div>'+
    '<p class="album-note">'+description+'</p>'+
    '<div class="album-grid" id="albumGrid" aria-label="Открытые и закрытые пожелания"></div>';
- popup('album','Пикник • 2027','Мои пожелания',body,[['В меню',home,'primary']],'album');
+ popup('album','пикник • 2027','Мои пожелания',body,[['В меню',home,'primary']],'album');
  const grid=$('albumGrid');
  for(let i=0;i<total;i++){
    const index=data.collection[i],opened=index!==undefined;
@@ -119,8 +119,8 @@ function showWish(inGame=false,index=data.wish,fromAlbum=false){
  if(!validWish(index)||!data.collection.includes(index))return;
  const personal=index===data.wish;
  const png=postcard(index),src=png.toDataURL('image/png');
- popup('card','Пикник • 2027',personal?'Твоё пожелание':'Пожелание из коллекции',
- '<img id="postcard" alt=""><a id="download" download="Пикник-2027'+(personal?'':'-пожелание-'+(index+1))+'.png">Скачать открытку · PNG</a><div class="row">'+chat+'<a class="santa">Дед Мороз ↗</a></div>',
+ popup('card','пикник • 2027',personal?'Твоё пожелание':'Пожелание из коллекции',
+ '<img id="postcard" alt=""><a id="download" download="пикник-2027'+(personal?'':'-пожелание-'+(index+1))+'.png">Скачать открытку · PNG</a><div class="row">'+chat+'<a class="santa">Дед Мороз ↗</a></div>',
  [...(inGame?[['Продолжить игру',resume,'primary']]:[]),fromAlbum?['К коллекции',album,'flat']:['В меню',home,'flat']],'card');
  $('postcard').src=src;$('postcard').alt=wishes[index].join('. ');
  $('download').href=src;
@@ -132,7 +132,7 @@ function showCollectionReward(indices,position=0){
  preview.setAttribute('role','img');preview.setAttribute('aria-label',wishes[index].join('. '));
  popup('collectionReward',meters+' м • Коллекция '+data.collection.length+'/'+wishes.length,
    complete?'Все пожелания собраны!':'Новое пожелание!',
-   (complete?'<p>★ Хранитель новогодних чудес</p>':'')+'<div id="rewardPreview"></div><a id="downloadReward" href="#" download="Пикник-2027-пожелание-'+(index+1)+'.png">Скачать открытку · PNG</a>',
+   (complete?'<p>★ Хранитель новогодних чудес</p>':'')+'<div id="rewardPreview"></div><a id="downloadReward" href="#" download="пикник-2027-пожелание-'+(index+1)+'.png">Скачать открытку · PNG</a>',
    [[last?'Продолжить игру':'Следующее пожелание',last?resume:()=>showCollectionReward(indices,position+1),'primary']],'card reward');
  $('rewardPreview').appendChild(preview);
  // Полную PNG создаём только по желанию игрока, а не в игровом цикле.
@@ -243,16 +243,23 @@ function burst(px,py,color) {
   for(let i=0;i<13;i++)dust.push({x:px,y:py,dx:Math.random()*200-100,
     dy:30+Math.random()*125,life:.25+Math.random()*.28,color});
 }
-function bounce(p) {
-  y=p.y;
-  vy=p.kind==='spring' ? spring : jump;
+// Высота верхней крышки пружины совпадает с её пиксельным рисунком.
+const springCapOffset=p=>19+p.hit*36;
+const platformShake=p=>Math.sin(p.hit/.22*Math.PI)*4;
+const springSurface=p=>p.y+springCapOffset(p)-platformShake(p);
+// Подарок покачивается в воздухе; его коллизия следует за рисунком.
+const bonusHeight=p=>p.y+37-Math.sin(T*3+p.n)*3;
+function bounce(p,onSpring=false) {
+  vy=onSpring?spring:jump;
   squash=.12;
-  p.hit=.22;
+  // Прыжок на край платформы не активирует стоящую в центре пружину.
+  if(p.kind!=='spring'||onSpring)p.hit=.22;
+  y=onSpring?springSurface(p):p.y;
   if(p.kind==='ice')p.broken=true;
-  if(p.kind==='spring') {
+  if(onSpring) {
     trail=.88; say('Пружина!'); tone(16);
   } else tone([0,4,7,9,12][p.n%5]??0); // У наградной платформы n=-1: используем безопасную ноту.
-  burst(x,y,p.kind==='spring'?'#ffe36a':'#cafbff');
+  burst(x,y,onSpring?'#ffe36a':'#cafbff');
 }
 
 function shuffled(items){
@@ -335,7 +342,7 @@ function stars(n){
 function soar(amount,elixir){
  const top=elixir&&!wasGift&&meters<goal?goal*10:y+amount*10;
  flight={from:y,to:top,time:0,duration:elixir?3.5:1.65,startX:x};
- if(elixir){assisted=true;award('flask');say('СИЛА ПИКНИКА!',3.45)}
+ if(elixir){assisted=true;award('flask');say('Сила пикника!',3.45)}
  else say('Шестёрка! Полёт на 150 м');
  tune([0,4,7,12,16,19,24]);vx=0;vy=0;trail=1;
 }
@@ -366,7 +373,7 @@ function celebrate(legend){
    if(data.wish!==null)return;
    data.wish=Math.floor(Math.random()*wishes.length);
    if(!data.collection.includes(data.wish))data.collection.unshift(data.wish);
-   data.title=assisted?(data.attempts===1?'Любимчик судьбы':'На силе Пикника'):'Честными лапками';
+   data.title=assisted?(data.attempts===1?'Любимчик судьбы':'На силе пикника'):'Честными лапками';
    award('gift')
  }else award('legend');
  save();release();
@@ -381,7 +388,7 @@ function celebrate(legend){
 }
 function reveal(){
  if(celebration.legend){
-  popup('legend','★ Легенда Пикника ★','Ты допрыгнул до 2027 года!',
+  popup('legend','★ Легенда пикника ★','Ты допрыгнул до 2027 года!',
     '<p><b>Золотая шапка теперь твоя!</b></p><p>Собирай новые пожелания на 3000 м и каждой следующей тысяче. В новых попытках они будут открываться ещё и на 1000 и 2027 м.</p>',
     [['Продолжить игру',resume,'primary'],['В меню',home,'flat']],'celebrate')
  }else{
@@ -447,9 +454,22 @@ function step(dt){
    if(p.kind==='moving')p.x=p.base+32*Math.sin(worldTime*1.75+p.n);
    if(p.broken)continue;
    const distance=Math.abs(wrap(x-p.x));
-   if(p.bonus && !(p.bonus==='star'&&energy===5) &&
+   if(p.bonus==='present'){
+     // Верх ленты +12, низ коробки -11 относительно видимого центра.
+     const center=bonusHeight(p),top=center+12,bottom=center-11;
+     if(distance<23&&y<=top&&y+38>=bottom){
+       // При падении ставим лапы на верх подарка, затем даём прежний суперпрыжок.
+       // Сбор сбоку или снизу по-прежнему возможен и не телепортирует персонажа.
+       if(vy<0&&old>=top)y=top;
+       collect(p);
+     }
+   }else if(p.bonus && !(p.bonus==='star'&&energy===5) &&
        ((distance<25&&Math.abs(y+19-p.y-37)<27)||(p.bonus==='flask'&&flaskRow===1&&y>=p.y))){
      collect(p); if(flight)break;
+   }
+   if(vy<0&&p.kind==='spring'&&distance<17+11){
+     const surface=springSurface(p);
+     if(old>=surface&&y<=surface){bounce(p,true);continue}
    }
    if(vy<0&&old>=p.y&&y<=p.y&&distance<p.w/2+11){
      if(p.kind==='ice')tune([17,11,6]);
@@ -470,7 +490,7 @@ function ledge(p,py) {
   const ice=kind==='ice', move=kind==='moving';
   const ink='#151539';
   g.save();
-  g.translate(Math.round(p.x),Math.round(py+Math.sin(p.hit/.22*pi)*4));
+  g.translate(Math.round(p.x),Math.round(py+platformShake(p)));
   const box=(x,y,w,h,col)=>rect(g,x,y,w,h,col);
   const l=-w/2;
   box(l-2,1,w+4,11,ink);
@@ -486,7 +506,7 @@ function ledge(p,py) {
     for(let i=0;i<12;i++)box((i%6)-3,i,3,1,'#235798');
     box(-21,10,4,10,'#8eedff');box(14,10,5,7,'#a2efff');
   }else if(kind==='spring') {
-    let top=-15-p.hit*36;
+    let top=4-springCapOffset(p);
     for(let j=0;j<3;j++){
       box(-10,top+j*(-top/3),20,4,ink);
       box(-8,top+j*(-top/3),16,2,'#ffcf41');
@@ -524,7 +544,7 @@ function field() {
       const py=screenY(p.y);
       if(p.broken||py< -25||py>view()+60||Math.abs(p.x+shift)>250)continue;
       ledge(p,py);
-      if(p.bonus && !(p.bonus==='star'&&energy===5)){if(p.bonus!=='star')lights(p.x-p.w*.4,py+11,p.w*.8,6,3);item(p.bonus,p.x,py-37+Math.sin(T*3+p.n)*3)}
+      if(p.bonus && !(p.bonus==='star'&&energy===5)){if(p.bonus!=='star')lights(p.x-p.w*.4,py+11,p.w*.8,6,3);item(p.bonus,p.x,screenY(bonusHeight(p)))}
     }
     for(const a of dust){
       g.globalAlpha=Math.min(1,a.life*5);

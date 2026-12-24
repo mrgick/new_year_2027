@@ -42,6 +42,7 @@ try {
     await page.locator('#myWish').waitFor({state:'visible'});
     assert.match(await page.locator('#myWish').textContent(),/52\/60/);
     assert.match(await page.locator('#record').textContent(),/8006/);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('picnic.jump.2027.v1')).fruit),77);
     await page.locator('#myWish').click();
     assert.equal(await page.locator('#albumGrid .album-slot').count(),60);
     await page.locator('#albumGrid button').first().click();
@@ -73,7 +74,8 @@ try {
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('picnic.jump.2027.v1')));
     assert.equal(stored.collection.length,52);
     assert.equal(stored.awards.includes('collector'),false);
-    assert.equal(stored.fruit,77);
+    // A real random map may award a mandarin while the test plays.
+    assert.ok(stored.fruit>=77);
     assert.deepEqual(errors,[]);
     await context.close();
     console.log('PASS:',legacy?'simulated legacy touch / missing APIs':'Chromium', 'bundle, album, postcard, start, pause, saved data.');
